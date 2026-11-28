@@ -2,7 +2,7 @@ import { expect } from "chai"
 import { describe } from "mocha"
 
 import { DATETIME_RANGE_REPEAT_EVERY, DatetimeRangeRepeatEvery, IDatetimeRange } from "../interface"
-import { DATETIME_RANGE_ERRORS, DatetimeRange } from "./DatetimeRange"
+import { DATETIME_RANGE_ERRORS, DatetimeRange, get_datetime_as_string } from "./DatetimeRange"
 
 
 describe("DatetimeRange", () =>
@@ -12,26 +12,24 @@ describe("DatetimeRange", () =>
         it("should accept valid fields", () =>
         {
             const start = new Date("2023-01-01T00:00:00Z")
-            const end = new Date("2023-01-02T00:00:00Z")
+            const end_inc = new Date("2023-01-02T00:00:00Z")
             const repeat_every: DatetimeRangeRepeatEvery = "day"
 
-            const range: IDatetimeRange = new DatetimeRange({ start, end, repeat_every })
+            const range: IDatetimeRange = new DatetimeRange({ start, end_inc, repeat_every })
 
             expect(range.start).equals(start)
-            expect(range.end).equals(end)
+            expect(range.end_inc).equals(end_inc)
             expect(range.repeat_every).equals(repeat_every)
         })
 
 
-        it("should reject start being equal to or coming after end", () =>
+        it("should reject start coming after end", () =>
         {
             const start = new Date("2023-01-01T00:00:00Z")
             const start_minus_1_second = new Date(start.getTime() - 1000) // 1 second before start
             const repeat_every: DatetimeRangeRepeatEvery = "day"
 
-            expect(() => new DatetimeRange({ start, end: start, repeat_every }))
-                .to.throw(DATETIME_RANGE_ERRORS.START_AFTER_END)
-            expect(() => new DatetimeRange({ start, end: start_minus_1_second, repeat_every }))
+            expect(() => new DatetimeRange({ start, end_inc: start_minus_1_second, repeat_every }))
                 .to.throw(DATETIME_RANGE_ERRORS.START_AFTER_END)
         })
 
@@ -61,16 +59,16 @@ describe("DatetimeRange", () =>
                 else if (k === "century") years += 100
                 else throw new Error(`Unhandled repeat_every value: ${k}`)
 
-                const end = new Date(Date.UTC(years, months, days, hours, minutes, seconds))
+                const end_inc = new Date(Date.UTC(years, months, days, hours, minutes, seconds))
 
-                return { repeat_every: k, end }
+                return { repeat_every: k, end_inc }
             })
 
-            test_cases.forEach(({ end, repeat_every }) =>
+            test_cases.forEach(({ end_inc, repeat_every }) =>
             {
-                expect(() => new DatetimeRange({ start, end, repeat_every })).to.not.throw()
-                const end_plus_1 = new Date(end.getTime() + 1) // 1 millisecond
-                expect(() => new DatetimeRange({ start, end: end_plus_1, repeat_every }))
+                expect(() => new DatetimeRange({ start, end_inc, repeat_every })).to.not.throw()
+                const end_inc_plus_1 = new Date(end_inc.getTime() + 1) // 1 millisecond
+                expect(() => new DatetimeRange({ start, end_inc: end_inc_plus_1, repeat_every }))
                     .to.throw(DATETIME_RANGE_ERRORS.NOT_DIVISIBLE_BY_REPEAT_EVERY)
             })
         })
@@ -143,9 +141,9 @@ describe("DatetimeRange", () =>
         it("should return correct entries for second repeat", () =>
         {
             const start = new Date("2023-01-01T00:00:01Z")
-            const end = new Date("2023-01-01T00:00:03Z")
+            const end_inc = new Date("2023-01-01T00:00:02Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "second" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "second" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(2)
@@ -156,9 +154,9 @@ describe("DatetimeRange", () =>
         it("should return correct entries for minute repeat", () =>
         {
             const start = new Date("2023-01-01T00:01:00Z")
-            const end = new Date("2023-01-01T00:04:00Z")
+            const end_inc = new Date("2023-01-01T00:03:00Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "minute" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "minute" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(3)
@@ -169,9 +167,9 @@ describe("DatetimeRange", () =>
         it("should return correct entries for hour repeat", () =>
         {
             const start = new Date("2023-01-01T01:00:00Z")
-            const end = new Date("2023-01-01T05:00:00Z")
+            const end_inc = new Date("2023-01-01T04:00:00Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "hour" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "hour" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(4)
@@ -182,9 +180,9 @@ describe("DatetimeRange", () =>
         it("should return correct entries for day repeat", () =>
         {
             const start = new Date("2023-01-01T00:00:00Z")
-            const end = new Date("2023-01-06T00:00:00Z")
+            const end_inc = new Date("2023-01-05T00:00:00Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "day" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "day" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(5)
@@ -195,9 +193,9 @@ describe("DatetimeRange", () =>
         it("should return correct entries for month repeat", () =>
         {
             const start = new Date("2023-01-01T00:00:00Z")
-            const end = new Date("2023-07-01T00:00:00Z")
+            const end_inc = new Date("2023-06-01T00:00:00Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "month" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "month" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(6)
@@ -208,9 +206,9 @@ describe("DatetimeRange", () =>
         it("should return correct entries for year repeat", () =>
         {
             const start = new Date("2023-04-05T00:00:00Z")
-            const end = new Date("2030-04-05T00:00:00Z")
+            const end_inc = new Date("2029-04-05T00:00:00Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "year" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "year" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(7)
@@ -221,9 +219,9 @@ describe("DatetimeRange", () =>
         it("should return correct entries for decade repeat", () =>
         {
             const start = new Date("2023-04-05T00:00:00Z")
-            const end = new Date("2043-04-05T00:00:00Z")
+            const end_inc = new Date("2033-04-05T00:00:00Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "decade" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "decade" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(2)
@@ -234,14 +232,43 @@ describe("DatetimeRange", () =>
         it("should return correct entries for century repeat", () =>
         {
             const start = new Date("2023-04-05T00:00:00Z")
-            const end = new Date("2223-04-05T00:00:00Z")
+            const end_inc = new Date("2123-04-05T00:00:00Z")
 
-            const range = new DatetimeRange({ start, end, repeat_every: "century" })
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "century" })
             const entries = range.get_entries()
 
             expect(entries.length).equals(2)
             expect(entries[0]).deep.equals(new Date("2023-04-05T00:00:00Z"))
             expect(entries[1]).deep.equals(new Date("2123-04-05T00:00:00Z"))
+        })
+
+        it("should return correct entries around the clock change", () =>
+        {
+            const start = new Date("2026-03-29T00:00:00Z")
+            const end_inc = new Date("2026-03-29T03:00:00Z")
+
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "hour" })
+            const entries = range.get_entries()
+
+            expect(entries.length).equal(4)
+            expect(entries[0]).deep.equals(new Date("2026-03-29T00:00:00Z"))
+            expect(entries[1]).deep.equals(new Date("2026-03-29T01:00:00Z"))
+            expect(entries[2]).deep.equals(new Date("2026-03-29T02:00:00Z"))
+            expect(entries[3]).deep.equals(new Date("2026-03-29T03:00:00Z"))
+        })
+    })
+
+    describe("get_datetime_as_string", () =>
+    {
+        it("should return correct string representation for a date", () =>
+        {
+            const start = new Date("2023-01-01T00:00:00Z")
+            const end_inc = new Date("2023-01-01T01:00:00Z")
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "hour" })
+
+            const entries = range.get_entries().map(get_datetime_as_string)
+            expect(entries[0]).equals("2023-01-01 00:00")
+            expect(entries[1]).equals("2023-01-01 01:00")
         })
     })
 
@@ -250,8 +277,8 @@ describe("DatetimeRange", () =>
         it("should return correct index for existing date", () =>
         {
             const start = new Date("2023-01-01T00:00:00Z")
-            const end = new Date("2023-01-05T00:00:00Z")
-            const range = new DatetimeRange({ start, end, repeat_every: "day" })
+            const end_inc = new Date("2023-01-05T00:00:00Z")
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "day" })
 
             const entries = range.get_time_stamps()
             expect(range.get_index_of(entries[0]!)).equals(0)
@@ -261,8 +288,8 @@ describe("DatetimeRange", () =>
         it("should throw error for non-existing date", () =>
         {
             const start = new Date("2023-01-01T00:00:00Z")
-            const end = new Date("2023-01-05T00:00:00Z")
-            const range = new DatetimeRange({ start, end, repeat_every: "day" })
+            const end_inc = new Date("2023-01-05T00:00:00Z")
+            const range = new DatetimeRange({ start, end_inc, repeat_every: "day" })
 
             expect(() => range.get_index_of([][0]!)).to.throw(DATETIME_RANGE_ERRORS.UNDEFINED_DATE_ARG_FOR_GET_INDEX)
             expect(() => range.get_index_of(new Date("2023-01-06T00:00:00Z").getTime())).to.throw(DATETIME_RANGE_ERRORS.DATETIME_NOT_IN_RANGE)
@@ -278,7 +305,7 @@ describe("DatetimeRange", () =>
 //         it("should accept valid fields", () =>
 //         {
 //             const start = new Date("2023-01-01T00:00:00Z")
-//             const end = new Date("2023-03-01T00:00:00Z")
+//             const end_inc = new Date("2023-03-01T00:00:00Z")
 //             const averaged_over: DatetimeRangeRepeatEvery = "month"
 //             const repeat_every: DatetimeRangeRepeatEvery = "day"
 
@@ -329,7 +356,7 @@ describe("DatetimeRange", () =>
 //                 else if (k === "century") years += 100
 //                 else throw new Error(`Unhandled averaged_over value: ${k}`)
 
-//                 const end = new Date(Date.UTC(years, months, days, hours, minutes, seconds))
+//                 const end_inc = new Date(Date.UTC(years, months, days, hours, minutes, seconds))
 
 //                 return { averaged_over: k, end }
 //             })
@@ -372,7 +399,7 @@ describe("DatetimeRange", () =>
 //         it.only("should return correct entries for repeat_every hour with averaged_over month", () =>
 //         {
 //             const start = new Date("2023-01-01T00:00:00Z")
-//             const end = new Date("2024-01-01T00:00:00Z")
+//             const end_inc = new Date("2024-01-01T00:00:00Z")
 
 //             const range = new AveragedDatetimeRange({ start, end, averaged_over: "month", repeat_every: "hour" })
 //             const entries = range.get_entries()
@@ -389,7 +416,7 @@ describe("DatetimeRange", () =>
     //     it("should return correct index for existing date", () =>
     //     {
     //         const start = new Date("2023-01-01T00:00:00Z")
-    //         const end = new Date("2023-01-05T00:00:00Z")
+    //         const end_inc = new Date("2023-01-05T00:00:00Z")
     //         const range = new AveragedDatetimeRange({ start, end, repeat_every: "day" })
 
     //         const entries = range.get_time_stamps()
@@ -400,7 +427,7 @@ describe("DatetimeRange", () =>
     //     it("should throw error for non-existing date", () =>
     //     {
     //         const start = new Date("2023-01-01T00:00:00Z")
-    //         const end = new Date("2023-01-05T00:00:00Z")
+    //         const end_inc = new Date("2023-01-05T00:00:00Z")
     //         const range = new AveragedDatetimeRange({ start, end, repeat_every: "day" })
 
     //         expect(() => range.get_index_of([][0]!)).to.throw(DATETIME_RANGE_ERRORS.UNDEFINED_DATE_ARG_FOR_GET_INDEX)

@@ -63,7 +63,7 @@ export const DATETIME_RANGE_REPEAT_EVERY_OBJ = Object.values(DATETIME_RANGE_REPE
 export interface IDatetimeRange
 {
     start: Date
-    end: Date
+    end_inc: Date
     repeat_every: DatetimeRangeRepeatEvery | undefined
 
     size(): number;
@@ -71,13 +71,6 @@ export interface IDatetimeRange
     get_entries(): Date[];
     get_index_of(datetime_ms: number): number;
 }
-// export interface IAveragedDatetimeRange extends IDatetimeRange
-// {
-//     start: Date
-//     end: Date
-//     averaged_over: DatetimeRangeRepeatEvery
-//     repeat_every: DatetimeRangeRepeatEvery
-// }
 
 
 export interface DBFunctionArgument

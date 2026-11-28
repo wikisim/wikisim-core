@@ -1,5 +1,5 @@
 import { binary_search } from "../../utils/binary_search"
-import { factory_change_date as factory_change_date_ } from "../../utils/datetime"
+import { factory_change_date as factory_change_date_ } from "../utils/datetime"
 
 import { DatetimeRangeRepeatEvery, IDatetimeRange } from "../interface"
 
@@ -14,30 +14,30 @@ export const DATETIME_RANGE_ERRORS = {
 }
 type DatetimeRangeErrorType = typeof DATETIME_RANGE_ERRORS[keyof typeof DATETIME_RANGE_ERRORS]
 
-type DatetimeRangeArgs =
-  | { start: Date; end: Date; repeat_every: DatetimeRangeRepeatEvery; time_stamps?: undefined }
-  | { start: Date; end: Date; repeat_every?: undefined; time_stamps: number[] }
+export type DatetimeRangeArgs =
+  | { start: Date; end_inc: Date; repeat_every: DatetimeRangeRepeatEvery; time_stamps?: undefined }
+  | { start: Date; end_inc: Date; repeat_every?: undefined; time_stamps: number[] }
 
 export class DatetimeRange implements IDatetimeRange
 {
     static factory_change_date = factory_change_date_
 
     start: Date
-    end: Date
+    end_inc: Date
     repeat_every: DatetimeRangeRepeatEvery | undefined
 
     private time_stamps: number[] | undefined = undefined
 
     constructor(args: DatetimeRangeArgs)
     {
-        if (args.start >= args.end) throw new Error(DATETIME_RANGE_ERRORS.START_AFTER_END)
+        if (args.start > args.end_inc) throw new Error(DATETIME_RANGE_ERRORS.START_AFTER_END)
 
         this.start = args.start
-        this.end = args.end
+        this.end_inc = args.end_inc
 
         if (args.repeat_every)
         {
-            check_start_end_divisible_by_time_period(args.start, args.end, args.repeat_every, DATETIME_RANGE_ERRORS.NOT_DIVISIBLE_BY_REPEAT_EVERY)
+            check_start_end_divisible_by_time_period(args.start, args.end_inc, args.repeat_every, DATETIME_RANGE_ERRORS.NOT_DIVISIBLE_BY_REPEAT_EVERY)
             this.repeat_every = args.repeat_every
         }
         else
@@ -64,7 +64,7 @@ export class DatetimeRange implements IDatetimeRange
         const change_date = factory_change_date_(this.repeat_every!, 1)
 
         const current = new Date(this.start)
-        while (current < this.end)
+        while (current <= this.end_inc)
         {
             this.time_stamps.push(current.getTime())
             change_date(current) // mutate current date
@@ -96,6 +96,18 @@ export class DatetimeRange implements IDatetimeRange
         if (index === -1) throw new Error(DATETIME_RANGE_ERRORS.DATETIME_NOT_IN_RANGE)
         return index
     }
+}
+
+
+export function get_datetime_as_string(date: Date): string
+{
+    const year = date.getUTCFullYear()
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+    const day = String(date.getUTCDate()).padStart(2, "0")
+    const hours = String(date.getUTCHours()).padStart(2, "0")
+    const minutes = String(date.getUTCMinutes()).padStart(2, "0")
+
+    return `${year}-${month}-${day} ${hours}:${minutes}`
 }
 
 
