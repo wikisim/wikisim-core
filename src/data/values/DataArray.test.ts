@@ -107,7 +107,7 @@ describe("DataArray", () =>
         // None of these should have compile time errors
         array.get({ day_of_week: "Wednesday" })
         array.get({ day_of_week: "something else" })
-        // @ts-expect-error
+        // @ts-expect-error should cause a type error when the coordinate name is not supported
         array.get({ something_else: "something else" })
     }
 
@@ -274,7 +274,9 @@ describe("DataArray", () =>
         // Note that using direct indices is probably x4 faster as the code that
         // used that to calculate capacity_factor in commit 14be611 completes in 50 ms
         // vs ~85 ms for this test, and it is doing other calculations
-        const TIME_BUDGET_MS = 100
+        let TIME_BUDGET_MS = 100
+        // When on github, increase the time budget to account for slower CI runners
+        if (process.env.CI) TIME_BUDGET_MS = 300
 
         it("should get every value by its labels within the time budget", () =>
         {
