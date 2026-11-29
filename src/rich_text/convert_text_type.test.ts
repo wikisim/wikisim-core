@@ -1,8 +1,8 @@
 import { expect } from "chai"
 
-import { tiptap_mention_chip } from "../rich_text/tiptap_mention_chip"
 import { deindent } from "../utils/deindent"
 import { convert_text_type } from "./convert_text_type"
+import { tiptap_mention_chip } from "./tiptap_mention_chip"
 
 
 describe("convert_text_type", () =>

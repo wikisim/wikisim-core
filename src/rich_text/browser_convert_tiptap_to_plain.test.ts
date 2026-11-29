@@ -1,7 +1,7 @@
 import { expect } from "chai"
 
-import { tiptap_mention_chip } from "../rich_text/tiptap_mention_chip"
 import { browser_convert_tiptap_to_plain } from "./browser_convert_tiptap_to_plain"
+import { tiptap_mention_chip } from "./tiptap_mention_chip"
 
 
 describe("browser_convert_tiptap_to_plain", () =>
