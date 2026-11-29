@@ -94,6 +94,7 @@ describe("DataArray", () =>
         })).throw("DataArray values do not match the coordinate sizes. Expected shape: [2, 2], got shape [3, 2]")
     })
 
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     function _type_assertions()
     {

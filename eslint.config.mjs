@@ -18,7 +18,7 @@ export default tseslint.config(
             },
         },
         rules: {
-            "@typescript-eslint/ban-ts-comment": "off",
+            "@typescript-eslint/ban-ts-comment": "warn",
             "@typescript-eslint/no-base-to-string": "off",
             "@typescript-eslint/no-explicit-any": "off",
             "@typescript-eslint/no-floating-promises": "off",

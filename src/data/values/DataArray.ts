@@ -148,7 +148,7 @@ export class DataArray<V, const CI extends CoordinateInputList = CoordinateInput
         if (!(coord instanceof HourlyDatetimeCoordinate)) throw new Error(NAMED_ARRAY_ERRORS.ALIGN_REQUIRES_HOURLY_DATETIME)
 
         const { coord: aligned_coord, first_index } = coord.align(args)
-        const coords = this.dims.map(coord_dim => coord_dim === "datetime" ? aligned_coord : this.coords[coord_dim]!)
+        const coords = this.dims.map(coord_dim => coord_dim === "datetime" ? aligned_coord : this.coords[coord_dim])
         const sizes = this.dims.map(dim => this.coord_for(dim).size())
         const axis = this.dims.findIndex(dim => dim === "datetime")
         const values = slice_axis(this.values, sizes, axis, first_index, aligned_coord.size())
@@ -292,7 +292,7 @@ function flatten_to_shape<V>(
         throw shape_mismatch_error(expected_shape, actual_shape)
     }
 
-    return value.flatMap(item => flatten_to_shape(item, shape.slice(1), expected_shape, actual_shape))
+    return items.flatMap(item => flatten_to_shape(item, shape.slice(1), expected_shape, actual_shape))
 }
 
 
