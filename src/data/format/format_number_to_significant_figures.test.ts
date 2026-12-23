@@ -15,19 +15,19 @@ describe("format_number_to_significant_figures", () =>
     })
 
 
-    it("Positive numbers with different significant figures", () =>
+    it("Different positive numbers with same significant figures", () =>
     {
-        formatted_number = format_number_to_significant_figures(2700000, 2)
-        expect(formatted_number).equals("2700000", "2.7 million to 2 sf")
+        formatted_number = format_number_to_significant_figures(2_710_000, 2)
+        expect(formatted_number).equals("2700000", "2.71 million to 2 sf")
 
-        formatted_number = format_number_to_significant_figures(27000000, 2)
-        expect(formatted_number).equals("27000000", "27 million to 2 sf")
+        formatted_number = format_number_to_significant_figures(27_100_000, 2)
+        expect(formatted_number).equals("27000000", "271 million to 2 sf")
 
-        formatted_number = format_number_to_significant_figures(270000000, 2)
-        expect(formatted_number).equals("270000000", "270 million to 2 sf")
+        formatted_number = format_number_to_significant_figures(271_000_000, 2)
+        expect(formatted_number).equals("270000000", "271 million to 2 sf")
 
-        formatted_number = format_number_to_significant_figures(270000000.2, 2)
-        expect(formatted_number).equals("270000000", "270.2 million to 2 sf")
+        formatted_number = format_number_to_significant_figures(271_000_000.2, 2)
+        expect(formatted_number).equals("270000000", "271.0000002 million to 2 sf")
     })
 
 
@@ -39,13 +39,13 @@ describe("format_number_to_significant_figures", () =>
         formatted_number = format_number_to_significant_figures(27, 5)
         expect(formatted_number).equals("27", "27 to 5 sf")
 
-        formatted_number = format_number_to_significant_figures(270000000.2, 10)
+        formatted_number = format_number_to_significant_figures(270_000_000.2, 10)
         expect(formatted_number).equals("270000000.2", "270.2 million to 10 sf")
 
-        formatted_number = format_number_to_significant_figures(270000000.2, 11, false)
+        formatted_number = format_number_to_significant_figures(270_000_000.2, 11, false)
         expect(formatted_number).equals("270000000.20", "270.2 million to 11 sf, don't trim trailing zeros")
 
-        formatted_number = format_number_to_significant_figures(270000000.2, 11)
+        formatted_number = format_number_to_significant_figures(270_000_000.2, 11)
         expect(formatted_number).equals("270000000.2", "270.2 million to 11 sf")
     })
 
@@ -55,42 +55,42 @@ describe("format_number_to_significant_figures", () =>
         formatted_number = format_number_to_significant_figures(-27, 5)
         expect(formatted_number).equals("-27", "-27 to 5 sf")
 
-        formatted_number = format_number_to_significant_figures(-270000000.2, 11)
+        formatted_number = format_number_to_significant_figures(-270_000_000.2, 11)
         expect(formatted_number).equals("-270000000.2", "-270.0000002 million to 11 sf")
 
-        formatted_number = format_number_to_significant_figures(-270000000.2, 2)
+        formatted_number = format_number_to_significant_figures(-270_000_000.2, 2)
         expect(formatted_number).equals("-270000000", "-270.0000002 million to 2 sf")
     })
 
 
     it("Small numbers", () =>
     {
-        formatted_number = format_number_to_significant_figures(0.0001236, 3)
+        formatted_number = format_number_to_significant_figures(0.000_123_6, 3)
         expect(formatted_number).equals("0.000124", "0.0001236 to 3 sf")
 
-        formatted_number = format_number_to_significant_figures(0.0001236, 5)
+        formatted_number = format_number_to_significant_figures(0.000_123_6, 5)
         expect(formatted_number).equals("0.0001236", "0.0001236 to 5 sf")
 
-        formatted_number = format_number_to_significant_figures(-0.0001236, 3)
+        formatted_number = format_number_to_significant_figures(-0.000_123_6, 3)
         expect(formatted_number).equals("-0.000124", "-0.0001236 to 3 sf")
 
-        formatted_number = format_number_to_significant_figures(-0.0001236, 5)
+        formatted_number = format_number_to_significant_figures(-0.000_123_6, 5)
         expect(formatted_number).equals("-0.0001236", "-0.0001236 to 5 sf")
     })
 
 
     it("Floating point precision numbers", () =>
     {
-        formatted_number = format_number_to_significant_figures(0.01264, 2)
+        formatted_number = format_number_to_significant_figures(0.012_64, 2)
         expect(formatted_number).equals("0.013", "0.01264 to 2 sf, tests when floating point precision results in 0.013000000000000001")
 
         formatted_number = format_number_to_significant_figures(17.955*100, 7)
         expect(formatted_number).equals("1795.5", "17.955*100 to 7 sf, tests when floating point precision results in 1795.4999999999998")
 
-        formatted_number = format_number_to_significant_figures(0.0314159, 3)
+        formatted_number = format_number_to_significant_figures(0.031_415_9, 3)
         expect(formatted_number).equals("0.0314", "0.0314159 to 3 sf")
 
-        formatted_number = format_number_to_significant_figures(0.00314159, 3)
+        formatted_number = format_number_to_significant_figures(0.003_141_59, 3)
         expect(formatted_number).equals("0.00314", "0.00314159 to 3 sf")
     })
 
@@ -118,19 +118,19 @@ describe("format_number_to_scientific_notation", () =>
         expect(formatted_number).equals("0")
     })
 
-    it("Positive numbers with different significant figures", () =>
+    it("Different positive numbers with same significant figures", () =>
     {
-        formatted_number = format_number_to_scientific_notation(2700000, 2)
-        expect(formatted_number).equals("2.7e6", "2.7 million to 2 sf")
+        formatted_number = format_number_to_scientific_notation(2_710_000, 2)
+        expect(formatted_number).equals("2.7e6", "2.71 million to 2 sf")
 
-        formatted_number = format_number_to_scientific_notation(27000000, 2)
-        expect(formatted_number).equals("2.7e7", "27 million to 2 sf")
+        formatted_number = format_number_to_scientific_notation(27_100_000, 2)
+        expect(formatted_number).equals("2.7e7", "271 million to 2 sf")
 
-        formatted_number = format_number_to_scientific_notation(270000000, 2)
-        expect(formatted_number).equals("2.7e8", "270 million to 2 sf")
+        formatted_number = format_number_to_scientific_notation(271_000_000, 2)
+        expect(formatted_number).equals("2.7e8", "271 million to 2 sf")
 
-        formatted_number = format_number_to_scientific_notation(270000000.2, 2)
-        expect(formatted_number).equals("2.7e8", "270.2 million to 2 sf")
+        formatted_number = format_number_to_scientific_notation(271_000_000.2, 2)
+        expect(formatted_number).equals("2.7e8", "271.0000002 million to 2 sf")
     })
 
     it("Positive with decimals numbers", () =>
@@ -141,13 +141,13 @@ describe("format_number_to_scientific_notation", () =>
         formatted_number = format_number_to_scientific_notation(27, 5)
         expect(formatted_number).equals("2.7e1", "27 to 5 sf")
 
-        formatted_number = format_number_to_scientific_notation(270000000.2, 10)
+        formatted_number = format_number_to_scientific_notation(270_000_000.2, 10)
         expect(formatted_number).equals("2.700000002e8", "270.2 million to 10 sf")
 
-        formatted_number = format_number_to_scientific_notation(270000000.2, 11, false)
+        formatted_number = format_number_to_scientific_notation(270_000_000.2, 11, false)
         expect(formatted_number).equals("2.7000000020e8", "270.2 million to 11 sf")
 
-        formatted_number = format_number_to_scientific_notation(270000000.2, 11)
+        formatted_number = format_number_to_scientific_notation(270_000_000.2, 11)
         expect(formatted_number).equals("2.700000002e8", "270.2 million to 11 sf")
     })
 
@@ -156,40 +156,40 @@ describe("format_number_to_scientific_notation", () =>
         formatted_number = format_number_to_scientific_notation(-27, 5)
         expect(formatted_number).equals("-2.7e1", "-27 to 5 sf")
 
-        formatted_number = format_number_to_scientific_notation(-270000000.2, 11)
+        formatted_number = format_number_to_scientific_notation(-270_000_000.2, 11)
         expect(formatted_number).equals("-2.700000002e8", "-270.0000002 million to 11 sf")
 
-        formatted_number = format_number_to_scientific_notation(-270000000.2, 2)
+        formatted_number = format_number_to_scientific_notation(-270_000_000.2, 2)
         expect(formatted_number).equals("-2.7e8", "-270.0000002 million to 2 sf")
     })
 
     it("Small numbers", () =>
     {
-        formatted_number = format_number_to_scientific_notation(0.0001236, 3)
+        formatted_number = format_number_to_scientific_notation(0.000_123_6, 3)
         expect(formatted_number).equals("1.24e-4", "0.0001236 to 3 sf")
 
-        formatted_number = format_number_to_scientific_notation(0.0001236, 5)
+        formatted_number = format_number_to_scientific_notation(0.000_123_6, 5)
         expect(formatted_number).equals("1.236e-4", "0.0001236 to 5 sf")
 
-        formatted_number = format_number_to_scientific_notation(-0.0001236, 3)
+        formatted_number = format_number_to_scientific_notation(-0.000_123_6, 3)
         expect(formatted_number).equals("-1.24e-4", "-0.0001236 to 3 sf")
 
-        formatted_number = format_number_to_scientific_notation(-0.0001236, 5)
+        formatted_number = format_number_to_scientific_notation(-0.000_123_6, 5)
         expect(formatted_number).equals("-1.236e-4", "-0.0001236 to 5 sf")
     })
 
     it("Floating point precision numbers", () =>
     {
-        formatted_number = format_number_to_scientific_notation(0.01264, 2)
+        formatted_number = format_number_to_scientific_notation(0.012_64, 2)
         expect(formatted_number).equals("1.3e-2", "0.01264 to 2 sf, tests when floating point precision results in 0.013000000000000001")
 
         formatted_number = format_number_to_scientific_notation(17.955*100, 7)
         expect(formatted_number).equals("1.7955e3", "17.955*100 to 7 sf, tests when floating point precision results in 1795.4999999999998")
 
-        formatted_number = format_number_to_scientific_notation(0.0314159, 3)
+        formatted_number = format_number_to_scientific_notation(0.031_415_9, 3)
         expect(formatted_number).equals("3.14e-2", "0.0314159 to 3 sf")
 
-        formatted_number = format_number_to_scientific_notation(0.00314159, 3)
+        formatted_number = format_number_to_scientific_notation(0.003_141_59, 3)
         expect(formatted_number).equals("3.14e-3", "0.00314159 to 3 sf")
     })
 
