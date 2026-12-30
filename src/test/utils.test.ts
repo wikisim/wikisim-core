@@ -42,4 +42,14 @@ describe("deep_approximate", () =>
     {
         expect(() => deep_approximate({ a: 1, b: 2 }, { a: 1, c: 2 })).to.throw()
     })
+
+    it("should return true for equal dates", () =>
+    {
+        deep_approximate(new Date("2024-01-01T00:00:00Z"), new Date("2024-01-01T00:00:00Z"))
+    })
+
+    it("should return false for unequal dates", () =>
+    {
+        expect(() => deep_approximate(new Date("2024-01-01T00:00:00Z"), new Date("2025-01-01T00:00:00Z"))).to.throw()
+    })
 })

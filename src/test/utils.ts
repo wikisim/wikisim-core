@@ -7,6 +7,11 @@ export function deep_approximate<T>(actual: T, expected: T, tolerance: number = 
     {
         expect(Math.abs(actual - expected) <= tolerance).equals(true, `Values${at_path(path)} differ by more than ${tolerance}: actual=${actual}, expected=${expected}`)
     }
+    else if (actual instanceof Date && expected instanceof Date)
+    {
+        // Dates have no own enumerable keys, so they must be compared by time value
+        expect(actual.getTime()).equals(expected.getTime(), `Dates${at_path(path)} differ: actual=${actual.getTime()}, expected=${expected.getTime()}`)
+    }
     else if (Array.isArray(actual) && Array.isArray(expected))
     {
         expect(actual.length).equals(expected.length, `Array lengths${at_path(path)} differ: actual=${actual.length}, expected=${expected.length}`)
